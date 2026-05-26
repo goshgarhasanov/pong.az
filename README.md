@@ -47,3 +47,11 @@ python3 -m http.server 8000   # → http://localhost:8000
 ## License
 
 [MIT](LICENSE) © Goshgar Hasanzadeh
+
+---
+
+## ☕ Support
+
+If this project is useful to you, you can support me with a coffee — thank you!
+
+**[☕ kofe.al/goshgarhasanov](https://kofe.al/goshgarhasanov)**
