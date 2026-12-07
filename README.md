@@ -2,7 +2,7 @@
 
 # 🕹️ Pong.az
 
-### Classic Pong, redrawn as an 8-bit arcade game — pixel art, chunky sound and a predictive AI opponent
+### Classic Pong in a glowing HD arena — glossy paddles, light trails, sparks and a predictive AI opponent
 
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)]()
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)]()
@@ -17,7 +17,7 @@
 
 ## Overview
 
-**Pong.az** is the arcade classic with a flat, 8-bit look: a table-tennis court, pixel fonts (*Press Start 2P*, *Pixelify Sans*) and a hand-made pixel icon set. Built with **pure HTML, CSS and vanilla JavaScript** — no frameworks, no build step. Installable as a PWA.
+**Pong.az** is the arcade classic in a lit, glossy arena: an ice-blue table with moving spotlights, glowing paddles and ball trails, impact shockwaves and confetti. Fonts: *Racing Sans One*, *Russo One* and *Exo 2*. Built with **pure HTML, CSS and vanilla JavaScript** — no frameworks, no build step. Installable as a PWA.
 
 <p align="center">
   <img src="assets/screenshots/01-menu.png" width="49%" alt="Main menu" />
@@ -31,7 +31,7 @@
 - 🤖 **Predictive AI** — uses alpha-beta-style trajectory prediction to anticipate the ball, not just chase it.
 - ✨ **Juicy game feel** — particle sparks on impact and screen-shake on scoring.
 - 🔊 **Web Audio sound** — synthesized effects, no audio files needed.
-- 👾 **8-bit arcade design** — flat colours, hard pixel shadows, 20 custom pixel icons, no glow or gradients.
+- ✨ **HD arena design** — glossy 3D-shaded paddles, glowing ball trail, shockwaves, sparks, confetti, custom icon set.
 - 👥 **Two-player mode** on one device — keyboard (A/D vs ←/→) or split-screen touch.
 - 📱 **PWA** — installable and offline-capable (`manifest.webmanifest`).
 

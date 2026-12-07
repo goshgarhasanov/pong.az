@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#12141c" />
-  <meta name="description" content="Pong.az — klassik Pong, 8-bit arkada üslubunda. AI rəqib, iki nəfərlik rejim, Web Audio səslər." />
+  <meta name="theme-color" content="#070b1a" />
+  <meta name="description" content="Pong.az — klassik Pong, parlaq arena üslubunda. AI rəqib, iki nəfərlik rejim, Web Audio səslər." />
   <title>Pong.az · Arkada Pong</title>
 
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
@@ -12,42 +12,47 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Russo+One&family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" />
 
   <link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
 
-  <!-- Piksel ikonlar (12×12 şəbəkə) -->
+  <!-- İkon dəsti (24×24) -->
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-play" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM2 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM2 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM2 8h3v1h-3zM2 9h2v1h-2zM2 10h1v1h-1z"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 12 12"><path d="M2 1h3v1h-3zM7 1h3v1h-3zM2 2h3v1h-3zM7 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM7 4h3v1h-3zM2 5h3v1h-3zM7 5h3v1h-3zM2 6h3v1h-3zM7 6h3v1h-3zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3z"/></symbol>
-    <symbol id="i-sound" viewBox="0 0 12 12"><path d="M5 1h1v1h-1zM4 2h2v1h-2zM3 3h3v1h-3zM9 3h1v1h-1zM0 4h6v1h-6zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h6v1h-6zM8 6h1v1h-1zM10 6h1v1h-1zM0 7h6v1h-6zM7 7h1v1h-1zM10 7h1v1h-1zM3 8h3v1h-3zM9 8h1v1h-1zM4 9h2v1h-2zM5 10h1v1h-1z"/></symbol>
-    <symbol id="i-mute" viewBox="0 0 12 12"><path d="M5 1h1v1h-1zM4 2h2v1h-2zM3 3h3v1h-3zM0 4h6v1h-6zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM8 5h2v1h-2zM0 6h6v1h-6zM8 6h2v1h-2zM0 7h6v1h-6zM7 7h1v1h-1zM10 7h1v1h-1zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h3v1h-3zM7 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h3v1h-3zM8 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM5 11h2v1h-2z"/></symbol>
-    <symbol id="i-close" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></symbol>
-    <symbol id="i-robot" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM1 2h10v1h-10zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h2v1h-2zM7 4h2v1h-2zM10 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM10 6h2v1h-2zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10zM2 10h2v1h-2zM8 10h2v1h-2zM2 11h2v1h-2zM8 11h2v1h-2z"/></symbol>
-    <symbol id="i-duo" viewBox="0 0 12 12"><path d="M1 2h3v1h-3zM8 2h3v1h-3zM1 3h3v1h-3zM8 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h5v1h-5zM7 8h5v1h-5zM0 9h5v1h-5zM7 9h5v1h-5z"/></symbol>
-    <symbol id="i-trophy" viewBox="0 0 12 12"><path d="M2 1h8v1h-8zM0 2h12v1h-12zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h8v1h-8zM11 4h1v1h-1zM1 5h1v1h-1zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM4 7h4v1h-4zM5 8h2v1h-2zM5 9h2v1h-2zM3 10h6v1h-6zM3 11h6v1h-6z"/></symbol>
-    <symbol id="i-touch" viewBox="0 0 12 12"><path d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM3 3h7v1h-7zM3 4h8v1h-8zM0 5h1v1h-1zM3 5h8v1h-8zM0 6h2v1h-2zM3 6h8v1h-8zM1 7h10v1h-10zM2 8h9v1h-9zM3 9h7v1h-7zM3 10h7v1h-7z"/></symbol>
-    <symbol id="i-mouse" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM5 1h1v1h-1zM3 2h2v1h-2zM6 2h2v1h-2zM2 3h3v1h-3zM6 3h3v1h-3zM2 4h3v1h-3zM6 4h3v1h-3zM2 5h7v1h-7zM2 6h7v1h-7zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7zM3 10h5v1h-5z"/></symbol>
-    <symbol id="i-reset" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM1 2h2v1h-2zM4 2h4v1h-4zM0 3h6v1h-6zM8 3h2v1h-2zM1 4h2v1h-2zM9 4h2v1h-2zM2 5h1v1h-1zM10 5h1v1h-1zM10 6h2v1h-2zM0 7h2v1h-2zM10 7h2v1h-2zM1 8h1v1h-1zM9 8h2v1h-2zM1 9h2v1h-2zM8 9h2v1h-2zM2 10h7v1h-7z"/></symbol>
-    <symbol id="i-cup" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM0 4h11v1h-11zM0 5h9v1h-9zM10 5h1v1h-1zM0 6h9v1h-9zM10 6h1v1h-1zM0 7h11v1h-11zM1 8h7v1h-7zM2 9h5v1h-5zM0 10h12v1h-12z"/></symbol>
-    <symbol id="i-bolt" viewBox="0 0 12 12"><path d="M6 0h4v1h-4zM5 1h4v1h-4zM4 2h4v1h-4zM3 3h4v1h-4zM2 4h8v1h-8zM5 5h4v1h-4zM4 6h4v1h-4zM3 7h4v1h-4zM2 8h3v1h-3zM2 9h2v1h-2zM1 10h2v1h-2z"/></symbol>
-    <symbol id="i-ball" viewBox="0 0 12 12"><path d="M6 2h4v1h-4zM0 3h2v1h-2zM5 3h6v1h-6zM5 4h6v1h-6zM0 5h3v1h-3zM5 5h6v1h-6zM5 6h6v1h-6zM0 7h2v1h-2zM6 7h4v1h-4z"/></symbol>
-    <symbol id="i-width" viewBox="0 0 12 12"><path d="M2 3h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h2v1h-2zM9 7h2v1h-2zM2 8h1v1h-1zM9 8h1v1h-1z"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM0 4h12v1h-12zM0 5h12v1h-12zM3 6h6v1h-6zM4 7h4v1h-4zM5 8h2v1h-2zM5 9h2v1h-2z"/></symbol>
-    <symbol id="i-flame" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM9 3h1v1h-1zM3 4h5v1h-5zM9 4h2v1h-2zM2 5h9v1h-9zM1 6h4v1h-4zM6 6h5v1h-5zM1 7h3v1h-3zM7 7h4v1h-4zM1 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2zM3 10h5v1h-5z"/></symbol>
-    <symbol id="i-pad" viewBox="0 0 12 12"><path d="M2 2h8v1h-8zM1 3h10v1h-10zM0 4h2v1h-2zM3 4h6v1h-6zM10 4h2v1h-2zM0 5h1v1h-1zM4 5h4v1h-4zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM0 7h12v1h-12zM0 8h3v1h-3zM9 8h3v1h-3zM1 9h1v1h-1zM10 9h1v1h-1z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 12 12"><path d="M10 2h2v1h-2zM9 3h3v1h-3zM8 4h3v1h-3zM0 5h2v1h-2zM7 5h3v1h-3zM0 6h3v1h-3zM6 6h3v1h-3zM1 7h3v1h-3zM5 7h3v1h-3zM2 8h5v1h-5zM3 9h3v1h-3z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8a1.2 1.2 0 0 0 1.8 1l11.6-7.4a1.2 1.2 0 0 0 0-2L8.8 3.6A1.2 1.2 0 0 0 7 4.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect x="14" y="4" width="4.5" height="16" rx="1.4"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9.2h3.8L11.5 5v14l-4.7-4.2H3z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 9a4.2 4.2 0 0 1 0 6M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9.2h3.8L11.5 5v14l-4.7-4.2H3z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="12" cy="12" r="3"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><rect fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="4" y="7.5" width="16" height="12" rx="3.5"/><circle cx="9.2" cy="13.2" r="1.8"/><circle cx="14.8" cy="13.2" r="1.8"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V4.8M1.8 12v3M22.2 12v3M9.5 16.8h5"/><circle cx="12" cy="3.6" r="1.5"/></symbol>
+    <symbol id="i-duo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M16.5 20v-1.6a4 4 0 0 0-4-4h-6a4 4 0 0 0-4 4V20"/><circle fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="9.5" cy="7.5" r="3.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M21.5 20v-1.6a4 4 0 0 0-3-3.9M15.5 4.1a3.6 3.6 0 0 1 0 6.9"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6.5a5 5 0 0 1-10 0z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 5.2H4.2v1.6A3.4 3.4 0 0 0 7.6 10.2M17 5.2h2.8v1.6a3.4 3.4 0 0 1-3.4 3.4"/><path d="M10.8 14h2.4v4.2h-2.4zM7.5 18.5h9a1 1 0 0 1 1 1V21h-11v-1.5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9.4 11.2V4.6a1.6 1.6 0 0 1 3.2 0v5.6l4.3.8a2.2 2.2 0 0 1 1.8 2.5l-.7 4.9A3.2 3.2 0 0 1 14.8 21h-3.5a3.2 3.2 0 0 1-2.4-1.1l-3.4-4a1.5 1.5 0 0 1 2.2-2.1l1.7 1.5z"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="5.5" y="2.8" width="13" height="18.4" rx="6.5"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 6.8v3.6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.5a7.5 7.5 0 1 0 2.2-6.1L4 9"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 9h12v4.5a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 4 13.5zM16 10.5h1.8a2.6 2.6 0 0 1 0 5.2H16M8 2.8v2.6M12 2.8v2.6M3 21.5h14"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 1.8 4.2 13.6h7l-1 8.6 9.6-12.4h-7.1z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="15.5" cy="12" r="5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M1.8 8.5h5.4M3 12h4.4M1.8 15.5h5.4"/></symbol>
+    <symbol id="i-width" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.8l2.3 7.9 7.9 2.3-7.9 2.3L12 22.2l-2.3-7.9L1.8 12l7.9-2.3z"/><circle cx="19.5" cy="4.5" r="1.4"/><circle cx="4.5" cy="19.5" r="1"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 1.8s5.6 4.6 5.6 10.8a5.8 5.8 0 0 1-11.6 0c0-2.8 1.6-4.6 1.6-4.6s.4 2.4 2.2 2.9C9.6 6.8 12.2 1.8 12.2 1.8z"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.2 6.5h9.6a5.2 5.2 0 0 1 5.1 6.2l-.8 4.3a2.6 2.6 0 0 1-4.5 1.3l-2.3-2.4H9.7l-2.3 2.4A2.6 2.6 0 0 1 2.9 17l-.8-4.3a5.2 5.2 0 0 1 5.1-6.2zM6.3 10.2v1.4H4.9v1.6h1.4v1.4h1.6v-1.4h1.4v-1.6H7.9v-1.4zM16.4 10.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   </svg>
 
   <header class="hud">
     <a class="logo" href="./" aria-label="Pong.az — ana səhifə">
-      <svg class="logo__mark" viewBox="0 0 12 12" aria-hidden="true">
-        <rect x="0" y="1" width="2" height="5" fill="#ffc23c"/>
-        <rect x="10" y="6" width="2" height="5" fill="#ff5d5d"/>
-        <rect x="5" y="5" width="2" height="2" fill="#f3ead7"/>
+      <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4fa0"/><stop offset="1" stop-color="#0b1a44"/></linearGradient>
+          <radialGradient id="lg-ball" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9fb8e8"/></radialGradient>
+        </defs>
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#lg-table)" stroke="#5f8fe0" stroke-opacity=".6"/>
+        <rect x="7" y="5" width="12" height="3.2" rx="1.6" fill="#ff3b6b"/>
+        <rect x="13" y="23.8" width="12" height="3.2" rx="1.6" fill="#ffc43b"/>
+        <circle cx="17" cy="15.5" r="3.2" fill="url(#lg-ball)"/>
       </svg>
       <span class="logo__text">PONG<span class="logo__tld">.az</span></span>
     </a>
@@ -89,15 +94,26 @@
     <div class="overlay" id="overlay">
       <section class="panel menu" aria-labelledby="overlay-title">
         <div class="menu__badge" aria-hidden="true">
-          <svg class="menu__art" viewBox="0 0 40 24">
-            <rect x="0" y="0" width="40" height="24" fill="#1d4a42"/>
-            <rect x="1.5" y="1.5" width="37" height="21" fill="none" stroke="#f3ead7" stroke-opacity=".7" stroke-width="1"/>
-            <path d="M3 12h2M7 12h2M11 12h2M15 12h2M19 12h2M23 12h2M27 12h2M31 12h2M35 12h2" stroke="#f3ead7" stroke-opacity=".5" stroke-width="1"/>
-            <rect x="14" y="3" width="10" height="2" fill="#ff5d5d"/>
-            <rect x="9" y="19" width="10" height="2" fill="#ffc23c"/>
-            <rect x="22" y="14" width="2" height="2" fill="#f3ead7"/>
-            <rect x="20" y="16" width="1" height="1" fill="#f3ead7" fill-opacity=".5"/>
-            <rect x="18" y="18" width="1" height="1" fill="#f3ead7" fill-opacity=".25"/>
+          <svg class="menu__art" viewBox="0 0 200 120">
+            <defs>
+              <linearGradient id="ma-table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4596"/><stop offset=".5" stop-color="#123068"/><stop offset="1" stop-color="#0a1a42"/></linearGradient>
+              <linearGradient id="ma-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+              <linearGradient id="ma-p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#ffc43b"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
+              <linearGradient id="ma-p2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c6"/><stop offset=".5" stop-color="#ff3b6b"/><stop offset="1" stop-color="#b3103f"/></linearGradient>
+              <radialGradient id="ma-ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e6eeff"/><stop offset="1" stop-color="#8aa6dc"/></radialGradient>
+              <radialGradient id="ma-glow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".7"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="ma-trail" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc43b" stop-opacity=".8"/><stop offset="1" stop-color="#ffc43b" stop-opacity="0"/></linearGradient>
+            </defs>
+            <rect x="2" y="2" width="196" height="116" rx="14" fill="url(#ma-table)"/>
+            <rect x="2" y="2" width="196" height="116" rx="14" fill="url(#ma-gloss)"/>
+            <rect x="9" y="9" width="182" height="102" rx="8" fill="none" stroke="#a9cdff" stroke-opacity=".45" stroke-width="1.5"/>
+            <path d="M14 60h172" stroke="#a9cdff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="7 6"/>
+            <circle cx="100" cy="60" r="16" fill="none" stroke="#a9cdff" stroke-opacity=".3" stroke-width="1.5"/>
+            <rect x="66" y="16" width="52" height="8" rx="4" fill="url(#ma-p2)"/>
+            <rect x="48" y="96" width="52" height="8" rx="4" fill="url(#ma-p1)"/>
+            <path d="M80 92 L120 50 L128 56 Z" fill="url(#ma-trail)" opacity=".7"/>
+            <circle cx="126" cy="50" r="18" fill="url(#ma-glow)"/>
+            <circle cx="126" cy="50" r="7" fill="url(#ma-ball)"/>
           </svg>
         </div>
 

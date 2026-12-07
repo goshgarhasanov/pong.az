@@ -1,13 +1,13 @@
 {
   "name": "Pong.az",
   "short_name": "Pong.az",
-  "description": "Klassik Pong — 8-bit arkada üslubu, AI rəqib, iki nəfərlik rejim",
+  "description": "Klassik Pong — parlaq HD arena, AI rəqib, iki nəfərlik rejim",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#12141c",
-  "background_color": "#12141c",
+  "theme_color": "#070b1a",
+  "background_color": "#070b1a",
   "lang": "az",
   "icons": [
     { "src": "assets/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
