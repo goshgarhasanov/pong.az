@@ -15,6 +15,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Russo+One&family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" />
 
   <link rel="stylesheet" href="styles/style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -39,6 +48,8 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.8l2.3 7.9 7.9 2.3-7.9 2.3L12 22.2l-2.3-7.9L1.8 12l7.9-2.3z"/><circle cx="19.5" cy="4.5" r="1.4"/><circle cx="4.5" cy="19.5" r="1"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 1.8s5.6 4.6 5.6 10.8a5.8 5.8 0 0 1-11.6 0c0-2.8 1.6-4.6 1.6-4.6s.4 2.4 2.2 2.9C9.6 6.8 12.2 1.8 12.2 1.8z"/></symbol>
     <symbol id="i-pad" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.2 6.5h9.6a5.2 5.2 0 0 1 5.1 6.2l-.8 4.3a2.6 2.6 0 0 1-4.5 1.3l-2.3-2.4H9.7l-2.3 2.4A2.6 2.6 0 0 1 2.9 17l-.8-4.3a5.2 5.2 0 0 1 5.1-6.2zM6.3 10.2v1.4H4.9v1.6h1.4v1.4h1.6v-1.4h1.4v-1.6H7.9v-1.4zM16.4 10.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.2 3.5 6.8v10.4l8.5 4.6 8.5-4.6V6.8z" opacity=".35"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2.2 3.5 6.8v10.4l8.5 4.6 8.5-4.6V6.8zM3.5 6.8 12 11.4l8.5-4.6M12 11.4v10.4"/></symbol>
+    <symbol id="i-flat" viewBox="0 0 24 24"><rect fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" x="3" y="4" width="18" height="16" rx="2.5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h18" stroke-dasharray="2.5 2.5"/><rect x="8" y="6.2" width="8" height="2" rx="1"/><rect x="8" y="15.8" width="8" height="2" rx="1"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   </svg>
 
@@ -90,6 +101,7 @@
 
   <main class="stage">
     <canvas id="canvas" aria-label="Pong oyun sahəsi"></canvas>
+    <canvas id="canvas3d" aria-hidden="true" hidden></canvas>
 
     <div class="overlay" id="overlay">
       <section class="panel menu" aria-labelledby="overlay-title">
@@ -124,6 +136,15 @@
           <span class="menu__result-num menu__result-num--p1" id="result-left">0</span>
           <span class="menu__result-sep">:</span>
           <span class="menu__result-num menu__result-num--p2" id="result-right">0</span>
+        </div>
+
+        <div class="view-switch" role="group" aria-label="Görünüş">
+          <button type="button" class="view-switch__opt" data-view="2d">
+            <svg class="ico"><use href="#i-flat"/></svg><span>2D</span>
+          </button>
+          <button type="button" class="view-switch__opt" data-view="3d">
+            <svg class="ico"><use href="#i-cube"/></svg><span>3D</span>
+          </button>
         </div>
 
         <ul class="menu__meta" id="menu-meta" aria-label="Cari tənzimləmələr"></ul>
@@ -162,6 +183,28 @@
       </header>
 
       <div class="modal__body">
+
+        <fieldset class="field">
+          <legend><svg class="ico"><use href="#i-cube"/></svg>Görünüş</legend>
+          <div class="mode-row">
+            <label class="mode">
+              <input type="radio" name="view" value="3d" checked />
+              <span class="mode__inner">
+                <svg class="mode__icon"><use href="#i-cube"/></svg>
+                <span class="mode__title">3D ARENA</span>
+                <span class="mode__hint">Kamera, işıq, kölgələr</span>
+              </span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="view" value="2d" />
+              <span class="mode__inner">
+                <svg class="mode__icon"><use href="#i-flat"/></svg>
+                <span class="mode__title">2D KLASSİK</span>
+                <span class="mode__hint">Yuxarıdan, yüngül</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
 
         <fieldset class="field">
           <legend><svg class="ico"><use href="#i-pad"/></svg>Rejim</legend>

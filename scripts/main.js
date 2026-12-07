@@ -7,6 +7,7 @@ import { setSoundEnabled, playClick, playWin, playLose, resumeAudio } from "./so
 const STORAGE_KEY = "pong.az/settings/v1";
 
 const DEFAULT_SETTINGS = {
+  view: "3d",             // "3d" | "2d" — oyunçu seçir
   mode: "pvc",
   difficulty: "medium",
   winScore: 7,
@@ -44,6 +45,8 @@ function saveSettings(s) {
 const $ = (id) => document.getElementById(id);
 const dom = {
   canvas:       $("canvas"),
+  canvas3d:     $("canvas3d"),
+  viewSwitch:   document.querySelectorAll("[data-view]"),
   overlay:      $("overlay"),
   badge:        document.querySelector(".menu__badge"),
   title:        $("overlay-title"),
@@ -132,6 +135,7 @@ function renderControls() {
         [`<kbd>A</kbd><kbd>D</kbd><span>/</span><kbd>←</kbd><kbd>→</kbd>`, "Çubuğu hərəkət etdir", "is-desktop"],
         [icon("mouse"), "Və ya siçanla sürüklə", "is-desktop"],
         [`<kbd>Space</kbd>`, "Başlat / dayandır", "is-desktop"],
+        [`<kbd>V</kbd>`, "2D / 3D görünüş", "is-desktop"],
         [icon("touch"), "Ekranda barmaqla sürüklə — çubuq barmağı izləyir", "is-touch"],
       ];
   dom.controls.innerHTML = rows
@@ -272,6 +276,8 @@ function bindKeyboard() {
       pauseGame();
     } else if (e.key === "m" || e.key === "M") {
       toggleSound();
+    } else if (e.key === "v" || e.key === "V") {
+      setView(state.settings.view === "3d" ? "2d" : "3d");
     }
   });
   document.addEventListener("keyup", (e) => {
@@ -295,9 +301,10 @@ function bindPointer() {
     const rect = dom.canvas.getBoundingClientRect();
     return clientY > rect.top + rect.height / 2 ? "left" : "right";
   };
-  const updatePaddle = (side, clientX) => {
+  const updatePaddle = (side, clientX, clientY) => {
     const rect = dom.canvas.getBoundingClientRect();
-    state.game?.setTouchX(side, clientX - rect.left);
+    const x = state.game?.pointerToX(clientX, clientY);
+    state.game?.setTouchX(side, x ?? clientX - rect.left);
   };
 
   const onTouchStart = (e) => {
@@ -309,7 +316,7 @@ function bindPointer() {
     for (const t of e.changedTouches) {
       const side = sideForY(t.clientY);
       activeTouches.set(t.identifier, side);
-      updatePaddle(side, t.clientX);
+      updatePaddle(side, t.clientX, t.clientY);
     }
   };
   const onTouchMove = (e) => {
@@ -317,7 +324,7 @@ function bindPointer() {
     e.preventDefault();
     for (const t of e.changedTouches) {
       const side = activeTouches.get(t.identifier);
-      if (side) updatePaddle(side, t.clientX);
+      if (side) updatePaddle(side, t.clientX, t.clientY);
     }
   };
   const onTouchEnd = (e) => {
@@ -338,10 +345,10 @@ function bindPointer() {
   document.body.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || e.target.closest(ignore)) return;
     mouseSide = sideForY(e.clientY);
-    updatePaddle(mouseSide, e.clientX);
+    updatePaddle(mouseSide, e.clientX, e.clientY);
   });
   window.addEventListener("mousemove", (e) => {
-    if (mouseSide) updatePaddle(mouseSide, e.clientX);
+    if (mouseSide) updatePaddle(mouseSide, e.clientX, e.clientY);
   });
   window.addEventListener("mouseup", () => {
     if (mouseSide) state.game?.clearTouch(mouseSide);
@@ -360,6 +367,7 @@ function syncModeFields() {
 
 function fillForm() {
   const s = state.settings;
+  form.elements.view.value = s.view;
   form.elements.mode.value = s.mode;
   form.elements.difficulty.value = s.difficulty;
   form.elements.winScore.value = String(s.winScore);
@@ -378,6 +386,7 @@ function readForm() {
   const f = form.elements;
   const prevMode = state.settings.mode;
   state.settings = {
+    view: f.view.value,
     mode: f.mode.value,
     difficulty: f.difficulty.value,
     winScore: Number(f.winScore.value),
@@ -397,6 +406,7 @@ function readForm() {
   }
   syncModeFields();
   updateSoundIcon();
+  applyView();
   // Rejim dəyişibsə köhnə hesab yanlış adlara aid olardı — yeni oyun lazımdır.
   if (prevMode !== state.settings.mode && state.game && state.game.state !== "menu") {
     state.game.state = "gameover";
@@ -443,6 +453,57 @@ function bindSettings() {
   });
 }
 
+// ───── Görünüş: 2D / 3D ─────
+let r3dLoading = null;
+
+function applyView() {
+  let view = state.settings.view;
+  if (view === "3d" && state.game && !state.game.r3d) {
+    load3d();
+    view = "2d"; // 3D yüklənənə qədər 2D göstər
+  }
+  if (state.game) state.game.options.view = view;
+  dom.canvas3d.hidden = view !== "3d";
+  dom.canvas.classList.toggle("is-off", view === "3d");
+  dom.viewSwitch.forEach((b) => {
+    const on = b.dataset.view === state.settings.view;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+
+function load3d() {
+  if (r3dLoading) return r3dLoading;
+  r3dLoading = import("./render3d.js")
+    .then(({ Renderer3D }) => {
+      state.game.r3d = new Renderer3D(dom.canvas3d);
+      state.game.onRendererLost = () => {
+        state.settings.view = "2d";
+        applyView();
+        showToast("3D bu cihazda işləmədi — 2D-yə keçildi", 3000);
+      };
+      applyView();
+    })
+    .catch((err) => {
+      console.warn("3D unavailable", err);
+      state.settings.view = "2d";
+      saveSettings(state.settings);
+      applyView();
+      showToast("3D bu cihazda dəstəklənmir — 2D açıldı", 3000);
+    });
+  return r3dLoading;
+}
+
+function setView(view) {
+  if (state.settings.view === view) return;
+  playClick();
+  state.settings.view = view;
+  saveSettings(state.settings);
+  if (dom.modal.open) fillForm();
+  applyView();
+  showToast(view === "3d" ? "3D görünüş" : "2D görünüş");
+}
+
 // ───── Səs ─────
 function updateSoundIcon() {
   dom.btnSound.innerHTML = icon(state.settings.sound ? "sound" : "mute");
@@ -475,7 +536,10 @@ function init() {
 
   // Menyu arxasında boş court göstərilsin
   state.game = createGame();
+  state.game.options.view = "2d";
   state.game.idle();
+  dom.viewSwitch.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+  applyView();
 
   // Demo URL parametrləri (README ekran görüntüləri üçün)
   const demo = new URLSearchParams(location.search).get("demo");

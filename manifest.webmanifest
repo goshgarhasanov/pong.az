@@ -1,7 +1,7 @@
 {
   "name": "Pong.az",
   "short_name": "Pong.az",
-  "description": "Klassik Pong — parlaq HD arena, AI rəqib, iki nəfərlik rejim",
+  "description": "Klassik Pong — 3D və ya 2D arena, AI rəqib, iki nəfərlik rejim",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

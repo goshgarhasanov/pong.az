@@ -309,6 +309,9 @@ class Particle {
     this.rot = rand(0, TAU);
     this.vr = rand(-10, 10);
     this.gravity = this.kind === "confetti" ? 260 : 60;
+    // hündürlük (yalnız 3D görünüşdə istifadə olunur)
+    this.z = opts.z ?? 4;
+    this.vz = this.kind === "confetti" ? rand(500, 1100) : rand(60, 340);
   }
   update(dt) {
     this.x += this.vx * dt;
@@ -319,6 +322,9 @@ class Particle {
     this.vy += this.gravity * dt;
     this.rot += this.vr * dt;
     this.life -= dt * this.decay;
+    this.vz -= (this.kind === "confetti" ? 420 : 900) * dt;
+    this.z += this.vz * dt;
+    if (this.z < 0) { this.z = 0; this.vz *= -0.35; }
   }
   draw(ctx) {
     if (this.life <= 0) return;
@@ -652,6 +658,12 @@ export class Game {
     const delta = (cssX - anchor.fingerX) * sens;
     this.touchX[side] = clamp(anchor.paddleX + delta, 0, this.W);
   }
+  /** Ekran nöqtəsi → məntiqi X (3D-də perspektivə görə hesablanır). */
+  pointerToX(clientX, clientY) {
+    if (this.r3d && this.options.view === "3d") return this.r3d.pointerToX(clientX, clientY);
+    return null;
+  }
+
   // Geriyə uyğunluq üçün — köhnə main.js setTouchY çağırır; X kimi qəbul edirik
   setTouchY(side, cssX) { this.setTouchX(side, cssX); }
 
@@ -1034,7 +1046,18 @@ export class Game {
     for (const m of this.motes) m.update(dt, this.W, this.H);
     if (this.state === "menu" || this.state === "gameover") this._idleDemo(dt);
 
-    this._draw();
+    if (this.r3d && this.options.view === "3d") {
+      try {
+        this.r3d.render(this, dt);
+      } catch (err) {
+        console.error("3D render failed, falling back to 2D", err);
+        this.r3d = null;
+        this.onRendererLost?.();
+        this._draw();
+      }
+    } else {
+      this._draw();
+    }
     requestAnimationFrame(this._loop);
   }
 }
