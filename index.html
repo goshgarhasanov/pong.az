@@ -3,158 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Pong.az — klassik Pong oyununun neon dark versiyası. AI rəqib, qığılcım effektləri, screen-shake, Web Audio səslər." />
-  <title>Pong.az · Neon Pong</title>
+  <meta name="theme-color" content="#12141c" />
+  <meta name="description" content="Pong.az — klassik Pong, 8-bit arkada üslubunda. AI rəqib, iki nəfərlik rejim, Web Audio səslər." />
+  <title>Pong.az · Arkada Pong</title>
 
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" />
 
   <link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
 
-  <div class="fx-vignette" aria-hidden="true"></div>
-  <div class="fx-scanlines" aria-hidden="true"></div>
+  <!-- Piksel ikonlar (12×12 şəbəkə) -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM2 2h2v1h-2zM2 3h3v1h-3zM2 4h4v1h-4zM2 5h5v1h-5zM2 6h5v1h-5zM2 7h4v1h-4zM2 8h3v1h-3zM2 9h2v1h-2zM2 10h1v1h-1z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 12 12"><path d="M2 1h3v1h-3zM7 1h3v1h-3zM2 2h3v1h-3zM7 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM2 4h3v1h-3zM7 4h3v1h-3zM2 5h3v1h-3zM7 5h3v1h-3zM2 6h3v1h-3zM7 6h3v1h-3zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h3v1h-3zM7 10h3v1h-3z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 12 12"><path d="M5 1h1v1h-1zM4 2h2v1h-2zM3 3h3v1h-3zM9 3h1v1h-1zM0 4h6v1h-6zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h6v1h-6zM8 6h1v1h-1zM10 6h1v1h-1zM0 7h6v1h-6zM7 7h1v1h-1zM10 7h1v1h-1zM3 8h3v1h-3zM9 8h1v1h-1zM4 9h2v1h-2zM5 10h1v1h-1z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 12 12"><path d="M5 1h1v1h-1zM4 2h2v1h-2zM3 3h3v1h-3zM0 4h6v1h-6zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h6v1h-6zM8 5h2v1h-2zM0 6h6v1h-6zM8 6h2v1h-2zM0 7h6v1h-6zM7 7h1v1h-1zM10 7h1v1h-1zM3 8h3v1h-3zM4 9h2v1h-2zM5 10h1v1h-1z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM1 1h2v1h-2zM4 1h4v1h-4zM9 1h2v1h-2zM1 2h10v1h-10zM2 3h3v1h-3zM7 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM0 5h4v1h-4zM8 5h4v1h-4zM0 6h4v1h-4zM8 6h4v1h-4zM1 7h3v1h-3zM8 7h3v1h-3zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h10v1h-10zM1 10h2v1h-2zM4 10h4v1h-4zM9 10h2v1h-2zM5 11h2v1h-2z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM9 1h2v1h-2zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM4 5h4v1h-4zM4 6h4v1h-4zM3 7h6v1h-6zM2 8h3v1h-3zM7 8h3v1h-3zM1 9h3v1h-3zM8 9h3v1h-3zM1 10h2v1h-2zM9 10h2v1h-2z"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM1 2h10v1h-10zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h2v1h-2zM7 4h2v1h-2zM10 4h1v1h-1zM0 5h2v1h-2zM3 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM0 6h2v1h-2zM10 6h2v1h-2zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h10v1h-10zM2 10h2v1h-2zM8 10h2v1h-2zM2 11h2v1h-2zM8 11h2v1h-2z"/></symbol>
+    <symbol id="i-duo" viewBox="0 0 12 12"><path d="M1 2h3v1h-3zM8 2h3v1h-3zM1 3h3v1h-3zM8 3h3v1h-3zM1 4h3v1h-3zM8 4h3v1h-3zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h5v1h-5zM7 7h5v1h-5zM0 8h5v1h-5zM7 8h5v1h-5zM0 9h5v1h-5zM7 9h5v1h-5z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 12 12"><path d="M2 1h8v1h-8zM0 2h12v1h-12zM0 3h1v1h-1zM2 3h8v1h-8zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h8v1h-8zM11 4h1v1h-1zM1 5h1v1h-1zM3 5h6v1h-6zM10 5h1v1h-1zM3 6h6v1h-6zM4 7h4v1h-4zM5 8h2v1h-2zM5 9h2v1h-2zM3 10h6v1h-6zM3 11h6v1h-6z"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 12 12"><path d="M3 0h2v1h-2zM3 1h2v1h-2zM3 2h2v1h-2zM3 3h7v1h-7zM3 4h8v1h-8zM0 5h1v1h-1zM3 5h8v1h-8zM0 6h2v1h-2zM3 6h8v1h-8zM1 7h10v1h-10zM2 8h9v1h-9zM3 9h7v1h-7zM3 10h7v1h-7z"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM5 1h1v1h-1zM3 2h2v1h-2zM6 2h2v1h-2zM2 3h3v1h-3zM6 3h3v1h-3zM2 4h3v1h-3zM6 4h3v1h-3zM2 5h7v1h-7zM2 6h7v1h-7zM2 7h7v1h-7zM2 8h7v1h-7zM2 9h7v1h-7zM3 10h5v1h-5z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM1 2h2v1h-2zM4 2h4v1h-4zM0 3h6v1h-6zM8 3h2v1h-2zM1 4h2v1h-2zM9 4h2v1h-2zM2 5h1v1h-1zM10 5h1v1h-1zM10 6h2v1h-2zM0 7h2v1h-2zM10 7h2v1h-2zM1 8h1v1h-1zM9 8h2v1h-2zM1 9h2v1h-2zM8 9h2v1h-2zM2 10h7v1h-7z"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 12 12"><path d="M2 1h1v1h-1zM5 1h1v1h-1zM8 1h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM0 4h11v1h-11zM0 5h9v1h-9zM10 5h1v1h-1zM0 6h9v1h-9zM10 6h1v1h-1zM0 7h11v1h-11zM1 8h7v1h-7zM2 9h5v1h-5zM0 10h12v1h-12z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 12 12"><path d="M6 0h4v1h-4zM5 1h4v1h-4zM4 2h4v1h-4zM3 3h4v1h-4zM2 4h8v1h-8zM5 5h4v1h-4zM4 6h4v1h-4zM3 7h4v1h-4zM2 8h3v1h-3zM2 9h2v1h-2zM1 10h2v1h-2z"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 12 12"><path d="M6 2h4v1h-4zM0 3h2v1h-2zM5 3h6v1h-6zM5 4h6v1h-6zM0 5h3v1h-3zM5 5h6v1h-6zM5 6h6v1h-6zM0 7h2v1h-2zM6 7h4v1h-4z"/></symbol>
+    <symbol id="i-width" viewBox="0 0 12 12"><path d="M2 3h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h2v1h-2zM9 7h2v1h-2zM2 8h1v1h-1zM9 8h1v1h-1z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM5 1h2v1h-2zM4 2h4v1h-4zM3 3h6v1h-6zM0 4h12v1h-12zM0 5h12v1h-12zM3 6h6v1h-6zM4 7h4v1h-4zM5 8h2v1h-2zM5 9h2v1h-2z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 12 12"><path d="M5 0h1v1h-1zM4 1h2v1h-2zM4 2h3v1h-3zM3 3h4v1h-4zM9 3h1v1h-1zM3 4h5v1h-5zM9 4h2v1h-2zM2 5h9v1h-9zM1 6h4v1h-4zM6 6h5v1h-5zM1 7h3v1h-3zM7 7h4v1h-4zM1 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM7 9h2v1h-2zM3 10h5v1h-5z"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 12 12"><path d="M2 2h8v1h-8zM1 3h10v1h-10zM0 4h2v1h-2zM3 4h6v1h-6zM10 4h2v1h-2zM0 5h1v1h-1zM4 5h4v1h-4zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h2v1h-2zM3 6h6v1h-6zM10 6h2v1h-2zM0 7h12v1h-12zM0 8h3v1h-3zM9 8h3v1h-3zM1 9h1v1h-1zM10 9h1v1h-1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 12 12"><path d="M10 2h2v1h-2zM9 3h3v1h-3zM8 4h3v1h-3zM0 5h2v1h-2zM7 5h3v1h-3zM0 6h3v1h-3zM6 6h3v1h-3zM1 7h3v1h-3zM5 7h3v1h-3zM2 8h5v1h-5zM3 9h3v1h-3z"/></symbol>
+  </svg>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand__bar brand__bar--left"></span>
-      <span class="brand__name">PONG<span class="brand__dot">.</span>az</span>
-      <span class="brand__bar brand__bar--right"></span>
+  <header class="hud">
+    <a class="logo" href="./" aria-label="Pong.az — ana səhifə">
+      <svg class="logo__mark" viewBox="0 0 12 12" aria-hidden="true">
+        <rect x="0" y="1" width="2" height="5" fill="#ffc23c"/>
+        <rect x="10" y="6" width="2" height="5" fill="#ff5d5d"/>
+        <rect x="5" y="5" width="2" height="2" fill="#f3ead7"/>
+      </svg>
+      <span class="logo__text">PONG<span class="logo__tld">.az</span></span>
+    </a>
+
+    <div class="scoreboard" aria-live="polite">
+      <div class="team team--p1">
+        <span class="team__tag" id="name-left">SƏN</span>
+        <span class="team__score" id="score-left">0</span>
+      </div>
+      <div class="scoreboard__mid">
+        <span class="scoreboard__target" id="target-score">7</span>
+        <span class="scoreboard__caption">xala qədər</span>
+      </div>
+      <div class="team team--p2">
+        <span class="team__score" id="score-right">0</span>
+        <span class="team__tag" id="name-right">AI</span>
+      </div>
     </div>
-    <nav class="topbar__actions" aria-label="Alətlər">
-      <button id="btn-pause" class="icon-btn" title="Dayandır (P və ya Space)" aria-label="Dayandır">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+
+    <nav class="hud__actions" aria-label="Alətlər">
+      <button id="btn-pause" class="icon-btn" title="Dayandır (Space / P)" aria-label="Dayandır">
+        <svg class="ico"><use href="#i-pause"/></svg>
       </button>
-      <button id="btn-sound" class="icon-btn" title="Səs" aria-label="Səs">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <button id="btn-sound" class="icon-btn" title="Səs (M)" aria-label="Səs">
+        <svg class="ico"><use href="#i-sound"/></svg>
       </button>
       <button id="btn-settings" class="icon-btn" title="Tənzimləmələr" aria-label="Tənzimləmələr">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="ico"><use href="#i-gear"/></svg>
       </button>
+      <a class="icon-btn icon-btn--kofe" href="https://kofe.al/@goshgarhasanov" target="_blank" rel="noopener noreferrer" title="Bir qəhvə al — kofe.al" aria-label="Bir qəhvə al — kofe.al">
+        <svg class="ico"><use href="#i-cup"/></svg>
+      </a>
     </nav>
   </header>
-
-  <div class="scoreboard" aria-live="polite">
-    <div class="score score--left">
-      <span class="score__name" id="name-left">SƏN</span>
-      <span class="score__value" id="score-left">0</span>
-    </div>
-    <span class="score__sep">VS</span>
-    <div class="score score--right">
-      <span class="score__value" id="score-right">0</span>
-      <span class="score__name" id="name-right">AI</span>
-    </div>
-  </div>
 
   <main class="stage">
     <canvas id="canvas" aria-label="Pong oyun sahəsi"></canvas>
 
     <div class="overlay" id="overlay">
-      <div class="overlay__inner">
-        <div class="overlay__logo">
-          <span class="overlay__bar overlay__bar--left"></span>
-          <h1 class="overlay__title">PONG<span class="overlay__title-dot">.</span>az</h1>
-          <span class="overlay__bar overlay__bar--right"></span>
+      <section class="panel menu" aria-labelledby="overlay-title">
+        <div class="menu__badge" aria-hidden="true">
+          <svg class="menu__art" viewBox="0 0 40 24">
+            <rect x="0" y="0" width="40" height="24" fill="#1d4a42"/>
+            <rect x="1.5" y="1.5" width="37" height="21" fill="none" stroke="#f3ead7" stroke-opacity=".7" stroke-width="1"/>
+            <path d="M3 12h2M7 12h2M11 12h2M15 12h2M19 12h2M23 12h2M27 12h2M31 12h2M35 12h2" stroke="#f3ead7" stroke-opacity=".5" stroke-width="1"/>
+            <rect x="14" y="3" width="10" height="2" fill="#ff5d5d"/>
+            <rect x="9" y="19" width="10" height="2" fill="#ffc23c"/>
+            <rect x="22" y="14" width="2" height="2" fill="#f3ead7"/>
+            <rect x="20" y="16" width="1" height="1" fill="#f3ead7" fill-opacity=".5"/>
+            <rect x="18" y="18" width="1" height="1" fill="#f3ead7" fill-opacity=".25"/>
+          </svg>
         </div>
-        <p class="overlay__sub" id="overlay-sub">NEON · DARK · ARCADE</p>
-        <div class="overlay__actions">
-          <button class="btn btn-primary" id="btn-start">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-            BAŞLA
-          </button>
-          <button class="btn btn-ghost" id="btn-open-settings">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            TƏNZİMLƏMƏLƏR
-          </button>
-        </div>
-        <div class="overlay__hints">
-          <div class="hint-row">
-            <span class="hint-key"><kbd>A</kbd> <kbd>D</kbd></span>
-            <span class="hint-or">/</span>
-            <span class="hint-key"><kbd>←</kbd> <kbd>→</kbd></span>
-            <span class="hint-text">çubuğu sağa-sola hərəkət etdir</span>
-          </div>
-          <div class="hint-row">
-            <span class="hint-key"><kbd>Space</kbd></span>
-            <span class="hint-text">başlat və ya dayandır</span>
-          </div>
-          <div class="hint-row hint-row--mobile">
-            <span class="hint-icon">📱</span>
-            <span class="hint-text">mobil cihazda ekrana toxunaraq sürüklə</span>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="touchpad touchpad--left" id="touch-left" aria-hidden="true"></div>
-    <div class="touchpad touchpad--right" id="touch-right" aria-hidden="true"></div>
+        <h1 class="menu__title" id="overlay-title">PONG<span class="menu__tld">.az</span></h1>
+        <p class="menu__sub" id="overlay-sub">Klassik arkada · AI rəqibə və ya dosta qarşı</p>
+
+        <div class="menu__result" id="overlay-result" hidden>
+          <span class="menu__result-num menu__result-num--p1" id="result-left">0</span>
+          <span class="menu__result-sep">:</span>
+          <span class="menu__result-num menu__result-num--p2" id="result-right">0</span>
+        </div>
+
+        <ul class="menu__meta" id="menu-meta" aria-label="Cari tənzimləmələr"></ul>
+
+        <div class="menu__actions">
+          <button class="btn btn--primary" id="btn-start">
+            <svg class="ico"><use href="#i-play"/></svg>
+            <span id="start-label">BAŞLA</span>
+          </button>
+          <button class="btn btn--secondary" id="btn-open-settings">
+            <svg class="ico"><use href="#i-gear"/></svg>
+            <span>TƏNZİMLƏMƏLƏR</span>
+          </button>
+        </div>
+
+        <ul class="controls" id="controls"></ul>
+
+        <footer class="menu__foot">
+          Developed by
+          <a href="https://github.com/goshgarhasanov" target="_blank" rel="noopener">Goshgar Hasanzadeh</a>
+        </footer>
+      </section>
+    </div>
   </main>
 
   <dialog class="modal" id="modal-settings" aria-labelledby="settings-title">
-    <form method="dialog" class="modal__inner">
+    <form method="dialog" class="panel modal__inner">
       <header class="modal__head">
-        <h2 id="settings-title">⚙ TƏNZİMLƏMƏLƏR</h2>
-        <button type="button" class="icon-btn" data-close aria-label="Bağla">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <h2 id="settings-title">
+          <svg class="ico"><use href="#i-gear"/></svg>
+          TƏNZİMLƏMƏLƏR
+        </h2>
+        <button type="button" class="icon-btn icon-btn--flat" data-close aria-label="Bağla">
+          <svg class="ico"><use href="#i-close"/></svg>
         </button>
       </header>
+
       <div class="modal__body">
 
         <fieldset class="field">
-          <legend>Rejim</legend>
-          <div class="card-row">
-            <label class="card-pick">
+          <legend><svg class="ico"><use href="#i-pad"/></svg>Rejim</legend>
+          <div class="mode-row">
+            <label class="mode">
               <input type="radio" name="mode" value="pvc" checked />
-              <span class="card-pick__inner">
-                <span class="card-pick__icon">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><path d="M12 6V3"/></svg>
-                </span>
-                <span class="card-pick__title">SƏN vs AI</span>
+              <span class="mode__inner">
+                <svg class="mode__icon"><use href="#i-robot"/></svg>
+                <span class="mode__title">SƏN vs AI</span>
+                <span class="mode__hint">Kompüterə qarşı</span>
               </span>
             </label>
-            <label class="card-pick">
+            <label class="mode">
               <input type="radio" name="mode" value="pvp" />
-              <span class="card-pick__inner">
-                <span class="card-pick__icon">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </span>
-                <span class="card-pick__title">İKİ NƏFƏR</span>
+              <span class="mode__inner">
+                <svg class="mode__icon"><use href="#i-duo"/></svg>
+                <span class="mode__title">İKİ NƏFƏR</span>
+                <span class="mode__hint">Bir cihazda</span>
               </span>
             </label>
           </div>
         </fieldset>
 
-        <fieldset class="field">
-          <legend>AI çətinliyi</legend>
-          <div class="chip-row">
-            <label class="chip" data-tone="green">
-              <input type="radio" name="difficulty" value="easy" />
-              <span>ASAN</span>
-            </label>
-            <label class="chip" data-tone="yellow">
-              <input type="radio" name="difficulty" value="medium" checked />
-              <span>ORTA</span>
-            </label>
-            <label class="chip" data-tone="orange">
-              <input type="radio" name="difficulty" value="hard" />
-              <span>ÇƏTİN</span>
-            </label>
-            <label class="chip" data-tone="red">
-              <input type="radio" name="difficulty" value="impossible" />
-              <span>MÜMKÜNSÜZ</span>
-            </label>
+        <fieldset class="field" data-only="pvc">
+          <legend><svg class="ico"><use href="#i-flame"/></svg>AI çətinliyi</legend>
+          <div class="seg seg--levels" role="radiogroup">
+            <label class="seg__opt" data-level="1"><input type="radio" name="difficulty" value="easy" /><span><i class="pips"></i>ASAN</span></label>
+            <label class="seg__opt" data-level="2"><input type="radio" name="difficulty" value="medium" checked /><span><i class="pips"></i>ORTA</span></label>
+            <label class="seg__opt" data-level="3"><input type="radio" name="difficulty" value="hard" /><span><i class="pips"></i>ÇƏTİN</span></label>
+            <label class="seg__opt" data-level="4"><input type="radio" name="difficulty" value="impossible" /><span><i class="pips"></i>MÜMKÜNSÜZ</span></label>
           </div>
         </fieldset>
 
         <fieldset class="field">
-          <legend>Qələbə üçün xal</legend>
-          <div class="seg" role="radiogroup">
+          <legend><svg class="ico"><use href="#i-trophy"/></svg>Qələbə üçün xal</legend>
+          <div class="seg seg--num" role="radiogroup">
             <label class="seg__opt"><input type="radio" name="winScore" value="5" /><span>5</span></label>
             <label class="seg__opt"><input type="radio" name="winScore" value="7" checked /><span>7</span></label>
             <label class="seg__opt"><input type="radio" name="winScore" value="11" /><span>11</span></label>
@@ -162,100 +189,90 @@
           </div>
         </fieldset>
 
-        <fieldset class="field">
-          <legend>Çubuq uzunluğu</legend>
-          <div class="seg" role="radiogroup">
-            <label class="seg__opt"><input type="radio" name="paddleLen" value="0.16" /><span>QISA</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleLen" value="0.24" checked /><span>ORTA</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleLen" value="0.32" /><span>UZUN</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleLen" value="0.42" /><span>NƏHƏNG</span></label>
-          </div>
-        </fieldset>
+        <div class="field-grid">
+          <fieldset class="field">
+            <legend><svg class="ico"><use href="#i-width"/></svg>Çubuq uzunluğu</legend>
+            <div class="seg" role="radiogroup">
+              <label class="seg__opt"><input type="radio" name="paddleLen" value="0.16" /><span>QISA</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleLen" value="0.24" checked /><span>ORTA</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleLen" value="0.32" /><span>UZUN</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleLen" value="0.42" /><span>NƏHƏNG</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend><svg class="ico"><use href="#i-ball"/></svg>Top sürəti</legend>
+            <div class="seg" role="radiogroup">
+              <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.30" /><span>SAKİT</span></label>
+              <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.45" checked /><span>NORMAL</span></label>
+              <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.60" /><span>İTİ</span></label>
+              <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.80" /><span>QASIRĞA</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend><svg class="ico"><use href="#i-bolt"/></svg>Çubuq sürəti</legend>
+            <div class="seg" role="radiogroup">
+              <label class="seg__opt"><input type="radio" name="paddleSpeed" value="0.8" /><span>YAVAŞ</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleSpeed" value="1.2" checked /><span>NORMAL</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleSpeed" value="1.8" /><span>CƏLD</span></label>
+              <label class="seg__opt"><input type="radio" name="paddleSpeed" value="2.5" /><span>İLDIRIM</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend><svg class="ico"><use href="#i-touch"/></svg>Toxunma həssaslığı</legend>
+            <div class="seg" role="radiogroup">
+              <label class="seg__opt"><input type="radio" name="sensitivity" value="0.8" /><span>YUMŞAQ</span></label>
+              <label class="seg__opt"><input type="radio" name="sensitivity" value="1.0" checked /><span>1:1</span></label>
+              <label class="seg__opt"><input type="radio" name="sensitivity" value="1.5" /><span>1.5×</span></label>
+              <label class="seg__opt"><input type="radio" name="sensitivity" value="2.0" /><span>2×</span></label>
+            </div>
+          </fieldset>
+        </div>
 
         <fieldset class="field">
-          <legend>Top başlanğıc sürəti</legend>
-          <div class="seg" role="radiogroup">
-            <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.30" /><span>SAKİT</span></label>
-            <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.45" checked /><span>NORMAL</span></label>
-            <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.60" /><span>İTI</span></label>
-            <label class="seg__opt"><input type="radio" name="ballSpeed" value="0.80" /><span>QASIRĞA</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Çubuq sürəti (klaviatura)</legend>
-          <div class="seg" role="radiogroup">
-            <label class="seg__opt"><input type="radio" name="paddleSpeed" value="0.8" /><span>YAVAŞ</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleSpeed" value="1.2" checked /><span>NORMAL</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleSpeed" value="1.8" /><span>SÜRƏTLİ</span></label>
-            <label class="seg__opt"><input type="radio" name="paddleSpeed" value="2.5" /><span>YILDIRIM</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Toxunma hassasiyeti (mobil)</legend>
-          <div class="seg" role="radiogroup">
-            <label class="seg__opt"><input type="radio" name="sensitivity" value="0.8" /><span>YUMŞAQ</span></label>
-            <label class="seg__opt"><input type="radio" name="sensitivity" value="1.0" checked /><span>1:1 DƏQİQ</span></label>
-            <label class="seg__opt"><input type="radio" name="sensitivity" value="1.5" /><span>1.5×</span></label>
-            <label class="seg__opt"><input type="radio" name="sensitivity" value="2.0" /><span>2×</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Effektlər</legend>
-          <div class="switch-grid">
-            <label class="switch">
+          <legend><svg class="ico"><use href="#i-spark"/></svg>Effektlər</legend>
+          <div class="toggles">
+            <label class="toggle">
               <input type="checkbox" name="sound" checked />
-              <span class="switch__track"><span class="switch__thumb"></span></span>
+              <span class="toggle__box"><svg class="ico"><use href="#i-check"/></svg></span>
               <span>Səs</span>
             </label>
-            <label class="switch">
+            <label class="toggle">
               <input type="checkbox" name="particles" checked />
-              <span class="switch__track"><span class="switch__thumb"></span></span>
+              <span class="toggle__box"><svg class="ico"><use href="#i-check"/></svg></span>
               <span>Qığılcımlar</span>
             </label>
-            <label class="switch">
+            <label class="toggle">
               <input type="checkbox" name="shake" checked />
-              <span class="switch__track"><span class="switch__thumb"></span></span>
+              <span class="toggle__box"><svg class="ico"><use href="#i-check"/></svg></span>
               <span>Sarsıntı</span>
             </label>
-            <label class="switch">
+            <label class="toggle">
               <input type="checkbox" name="trail" checked />
-              <span class="switch__track"><span class="switch__thumb"></span></span>
+              <span class="toggle__box"><svg class="ico"><use href="#i-check"/></svg></span>
               <span>Top izi</span>
             </label>
           </div>
         </fieldset>
       </div>
+
       <footer class="modal__foot">
-        <button type="reset" class="btn btn-ghost">STANDART</button>
-        <button type="submit" value="confirm" class="btn btn-primary">SAXLA VƏ BAŞLA</button>
+        <button type="reset" class="btn btn--ghost">
+          <svg class="ico"><use href="#i-reset"/></svg>
+          <span>STANDART</span>
+        </button>
+        <button type="submit" value="confirm" class="btn btn--primary">
+          <svg class="ico"><use href="#i-play"/></svg>
+          <span>SAXLA VƏ OYNA</span>
+        </button>
       </footer>
     </form>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <footer class="credit">
-    Developed by
-    <a href="https://github.com/goshgarhasanov" target="_blank" rel="noopener">Goshgar Hasanzadeh</a>
-  </footer>
-
   <script type="module" src="scripts/main.js"></script>
-
-  <!-- kofe.al — bir qəhvə al -->
-  <a class="kofe-floating" href="https://kofe.al/@goshgarhasanov" target="_blank" rel="noopener noreferrer" aria-label="Bir qəhvə al — kofe.al">
-    <span class="kofe-floating__emoji" aria-hidden="true">☕</span>
-    <span class="kofe-floating__label">Bir qəhvə al</span>
-  </a>
-  <style>
-    .kofe-floating{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9999px;background:linear-gradient(135deg,#f5a64a 0%,#ff7d5a 100%);color:#1a0e08;text-decoration:none;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:14px;letter-spacing:-0.01em;box-shadow:0 6px 18px rgba(255,125,90,.32),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,filter .15s ease}
-    .kofe-floating:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 12px 28px rgba(255,125,90,.45),inset 0 1px 0 rgba(255,255,255,.22)}
-    .kofe-floating:active{transform:translateY(0)}
-    .kofe-floating__emoji{font-size:18px;line-height:1;animation:kofe-steam 3s ease-in-out infinite}
-    @keyframes kofe-steam{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1px) rotate(-3deg)}}
-    @media (max-width:480px){.kofe-floating .kofe-floating__label{display:none}.kofe-floating{padding:12px}.kofe-floating__emoji{font-size:22px}}
-  </style>
 </body>
 </html>

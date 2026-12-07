@@ -5,7 +5,20 @@
 //  - Top, raketlər, AI, qığılcımlar, ekran sarsıntısı
 // ════════════════════════════════════════════════════════════
 
-import { playPaddle, playWall, playScore, playWin } from "./sound.js";
+import { playPaddle, playWall, playScore } from "./sound.js";
+
+// ───── Palitra (styles/style.css ilə eyni) ─────
+const C = {
+  court:     "#1d4a42",
+  courtBand: "#1a433c",
+  line:      "#f3ead7",
+  ball:      "#f3ead7",
+  shadow:    "rgba(6, 14, 12, 0.45)",
+  p1:        "#ffc23c",
+  p1Dark:    "#b9820f",
+  p2:        "#ff5d5d",
+  p2Dark:    "#b7363c",
+};
 
 // ───── Proporsional sabitlər ─────
 // Canvas hündürlüyünə görə nisbətlər; faktiki piksel ölçüləri _resize-də hesablanır.
@@ -34,7 +47,8 @@ class Paddle {
     this.side = side;
     this.game = game;
     this.vx = 0;
-    this.color = side === "left" ? "#00FFFF" : "#FF00AA";
+    this.color = side === "left" ? C.p1 : C.p2;
+    this.dark = side === "left" ? C.p1Dark : C.p2Dark;
     this.resize();
   }
 
@@ -73,17 +87,18 @@ class Paddle {
   }
 
   draw(ctx) {
-    ctx.save();
-    ctx.shadowColor = this.color;
-    ctx.shadowBlur = 24;
+    const x = Math.round(this.x), y = Math.round(this.y);
+    const w = Math.round(this.w), h = Math.round(this.h);
+    const lip = Math.max(3, Math.round(h * 0.35));
+    // kölgə (sərt, ofsetli)
+    ctx.fillStyle = C.shadow;
+    ctx.fillRect(x + 4, y + 4, w, h);
+    // gövdə + qaranlıq kənar (topa baxmayan tərəf), piksel künclərlə
     ctx.fillStyle = this.color;
-    roundRect(ctx, this.x, this.y, this.w, this.h, 6);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    roundRect(ctx, this.x + 2, this.y + 2, Math.min(20, this.w - 4), this.h - 4, 4);
-    ctx.fill();
-    ctx.restore();
+    chunkyRect(ctx, x, y, w, h);
+    ctx.fillStyle = this.dark;
+    if (this.side === "left") chunkyRect(ctx, x, y + h - lip, w, lip);
+    else chunkyRect(ctx, x, y, w, lip);
   }
 }
 
@@ -150,28 +165,25 @@ class Ball {
   }
 
   draw(ctx, withTrail = true) {
+    const size = Math.round(this.size);
     if (withTrail) {
-      for (const p of this.trail) {
+      // Pikselli iz: hər 2-ci nöqtə, getdikcə kiçilən kvadratlar
+      for (let i = 0; i < this.trail.length; i += 2) {
+        const p = this.trail[i];
         if (p.life <= 0) continue;
-        ctx.save();
-        ctx.globalAlpha = p.life * 0.4;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.shadowColor = "#FFFFFF";
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(p.x + this.size / 2, p.y + this.size / 2, this.size / 2 * p.life, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        const k = (i + 1) / this.trail.length;
+        const s = Math.max(2, Math.round(size * k * 0.8));
+        ctx.globalAlpha = 0.35 * k;
+        ctx.fillStyle = C.ball;
+        ctx.fillRect(Math.round(p.x + (size - s) / 2), Math.round(p.y + (size - s) / 2), s, s);
       }
+      ctx.globalAlpha = 1;
     }
-    ctx.save();
-    ctx.shadowColor = "#FFFFFF";
-    ctx.shadowBlur = 24;
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath();
-    ctx.arc(this.x + this.size / 2, this.y + this.size / 2, this.size / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const x = Math.round(this.x), y = Math.round(this.y);
+    ctx.fillStyle = C.shadow;
+    ctx.fillRect(x + 4, y + 4, size, size);
+    ctx.fillStyle = C.ball;
+    ctx.fillRect(x, y, size, size);
   }
 }
 
@@ -185,7 +197,7 @@ class Particle {
     this.vx = Math.cos(angle) * speed;
     this.vy = Math.sin(angle) * speed;
     this.life = 1;
-    this.size = rand(2, 5);
+    this.size = rand(3, 7);
     this.color = color;
   }
   update(dt) {
@@ -198,13 +210,11 @@ class Particle {
   }
   draw(ctx) {
     if (this.life <= 0) return;
-    ctx.save();
+    const s = Math.max(2, Math.round(this.size * (0.5 + this.life * 0.5)));
     ctx.globalAlpha = clamp(this.life, 0, 1);
     ctx.fillStyle = this.color;
-    ctx.shadowColor = this.color;
-    ctx.shadowBlur = 12;
-    ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
-    ctx.restore();
+    ctx.fillRect(Math.round(this.x - s / 2), Math.round(this.y - s / 2), s, s);
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -274,15 +284,10 @@ class AI {
   }
 }
 
-// ───── Yardımçı: yuvarlaq düzbucaq ─────
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+// ───── Yardımçı: künc pikselləri kəsilmiş düzbucaq ─────
+function chunkyRect(ctx, x, y, w, h, c = 2) {
+  ctx.fillRect(x + c, y, w - 2 * c, h);
+  ctx.fillRect(x, y + c, w, h - 2 * c);
 }
 
 // ───── Game ─────
@@ -367,13 +372,26 @@ export class Game {
     }
   }
 
+  /** Menyu arxasında boş court çəkmək üçün — oyun başlamır. */
+  idle() {
+    this.state = "menu";
+    if (!this._running) {
+      this._running = true;
+      this.lastTs = performance.now();
+      requestAnimationFrame(this._loop);
+    }
+  }
+
   pause() {
-    if (this.state === "playing") this.state = "paused";
+    if (this.state === "playing" || this.state === "scored") {
+      this._pausedFrom = this.state;
+      this.state = "paused";
+    }
   }
 
   resume() {
     if (this.state === "paused") {
-      this.state = "playing";
+      this.state = this._pausedFrom || "playing";
       this.lastTs = performance.now();
     }
   }
@@ -478,8 +496,8 @@ export class Game {
     if (this.ball.x <= 0 || this.ball.x + this.ball.size >= W) {
       this.ball.bounceX();
       playWall();
-      this._spark(this.ball.x < W / 2 ? 0 : W, this.ball.y + this.ball.size / 2, "#FFFFFF", 8);
-      this.shake = Math.max(this.shake, 4);
+      if (this.options.particles) this._spark(this.ball.x < W / 2 ? 0 : W, this.ball.y + this.ball.size / 2, C.line, 8);
+      if (this.options.shake) this.shake = Math.max(this.shake, 4);
     }
 
     // Üfüqi çubuq toqquşması
@@ -530,14 +548,12 @@ export class Game {
     if (this.scoreLeft >= this.options.winScore) {
       this.winner = "left";
       this.state = "gameover";
-      playWin();
       this._onGameOver("left");
       return;
     }
     if (this.scoreRight >= this.options.winScore) {
       this.winner = "right";
       this.state = "gameover";
-      playWin();
       this._onGameOver("right");
       return;
     }
@@ -545,6 +561,7 @@ export class Game {
     // Növbəti raund üçün topu sıfırla
     this.state = "scored";
     this.scoredTimer = 0.9;
+    this.lastScorer = who;
     this.ball.reset(who === "left" ? 1 : -1);
   }
 
@@ -559,52 +576,79 @@ export class Game {
     const ctx = this.ctx;
     const W = this.W, H = this.H;
     ctx.save();
-    ctx.scale(this.dpr, this.dpr);
-    ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
 
-    ctx.fillStyle = "#000000";
+    // Court — düz rəng + çox zəif zolaqlar
+    ctx.fillStyle = C.court;
     ctx.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    ctx.fillStyle = C.courtBand;
+    const band = Math.max(40, Math.round(H / 10));
+    for (let y = 0; y < H; y += band * 2) ctx.fillRect(0, y, W, band);
 
-    // Yalnız sarsıntı offset-i tətbiq edirik (letterbox yoxdur)
-    ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-
-    // Mərkəzi üfüqi nöqtəli xətt (canvas hündürlüyünün ortasında)
-    ctx.fillStyle = "rgba(255,255,255,0.12)";
-    const dotSize = Math.max(4, W * 0.008);
-    const gap = Math.max(14, W * 0.03);
-    for (let x = 10; x < W - 10; x += gap) {
-      ctx.fillRect(x, H / 2 - dotSize / 2, dotSize * 0.6, dotSize);
+    // Sarsıntı — tam piksellərlə
+    if (this.shake > 0) {
+      ctx.translate(Math.round((Math.random() - 0.5) * this.shake), Math.round((Math.random() - 0.5) * this.shake));
     }
 
-    // Mərkəzi dairə
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.15, 0, Math.PI * 2);
-    ctx.stroke();
+    // Xətlər: yan divarlar, orta tor, mərkəz xətti
+    const lw = Math.max(3, Math.round(Math.min(W, H) * 0.006));
+    ctx.fillStyle = C.line;
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(0, 0, lw, H);
+    ctx.fillRect(W - lw, 0, lw, H);
+    ctx.globalAlpha = 0.18;
+    ctx.fillRect(Math.round(W / 2 - lw / 2), 0, lw, H);
+    ctx.globalAlpha = 0.55;
+    const dash = lw * 3, gap = lw * 2.5;
+    for (let x = lw * 2; x < W - lw * 2; x += dash + gap) {
+      ctx.fillRect(Math.round(x), Math.round(H / 2 - lw / 2), Math.round(dash), lw);
+    }
+    // Mərkəz nişanı
+    ctx.globalAlpha = 0.75;
+    const m = lw * 3;
+    ctx.fillRect(Math.round(W / 2 - m / 2), Math.round(H / 2 - m / 2), m, m);
+    ctx.globalAlpha = 1;
+
+    // Qol vuranın yarısında "+1"
+    if (this.state === "scored" && this.lastScorer) {
+      const t = clamp(this.scoredTimer / 0.9, 0, 1);
+      const fs = Math.round(clamp(Math.min(W, H) * 0.08, 22, 64));
+      ctx.font = `${fs}px "Press Start 2P", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const cy = this.lastScorer === "left" ? H * 0.75 : H * 0.25;
+      const rise = Math.round((1 - t) * fs * 0.6) * (this.lastScorer === "left" ? -1 : 1);
+      ctx.globalAlpha = t;
+      ctx.fillStyle = C.shadow;
+      ctx.fillText("+1", W / 2 + 4, cy + rise + 4);
+      ctx.fillStyle = this.lastScorer === "left" ? C.p1 : C.p2;
+      ctx.fillText("+1", W / 2, cy + rise);
+      ctx.globalAlpha = 1;
+    }
 
     // Top
-    if (this.state !== "gameover") {
+    if (this.state !== "gameover" && this.state !== "menu") {
       this.ball.draw(ctx, this.options.trail);
     }
 
-    // Raketlər
+    // Çubuqlar
     this.left.draw(ctx);
     this.right.draw(ctx);
 
     // Qığılcımlar
     for (const p of this.particles) p.draw(ctx);
 
-    // Flash
-    if (this.flash > 0) {
-      ctx.fillStyle = `rgba(255,255,255,${this.flash * 0.18})`;
+    // Zərbə anında qısa ağ işıq
+    if (this.flash > 0.02) {
+      ctx.fillStyle = `rgba(243,234,215,${(this.flash * 0.12).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     }
 
     ctx.restore();
 
     this.shake *= SHAKE_DECAY;
-    if (this.shake < 0.2) this.shake = 0;
+    if (this.shake < 0.5) this.shake = 0;
     this.flash *= 0.86;
   }
 

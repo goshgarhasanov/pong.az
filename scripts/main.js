@@ -1,4 +1,4 @@
-// Tətbiqin giriş nöqtəsi — UI bağlama, settings, oyun yaradılması.
+// Tətbiqin giriş nöqtəsi — UI bağlama, tənzimləmələr, oyun yaradılması.
 
 import { Game } from "./game.js";
 import { setSoundEnabled, playClick, playWin, playLose, resumeAudio } from "./sound.js";
@@ -13,11 +13,18 @@ const DEFAULT_SETTINGS = {
   paddleLen: 0.24,        // çubuq uzunluğu (canvas eninə nisbət)
   ballSpeed: 0.45,        // top başlanğıc sürəti (canvas hündürlüyünə nisbət)
   paddleSpeed: 1.2,       // klaviatura ilə çubuq sürəti
-  sensitivity: 1.0,       // toxunma hassasiyeti (1.0 = barmaq=çubuq, >1 = daha çevik)
+  sensitivity: 1.0,       // toxunma həssaslığı (1.0 = barmaq = çubuq)
   sound: true,
   particles: true,
   shake: true,
   trail: true,
+};
+
+const DIFFICULTY = {
+  easy:       { label: "ASAN",       tone: 1 },
+  medium:     { label: "ORTA",       tone: 2 },
+  hard:       { label: "ÇƏTİN",      tone: 3 },
+  impossible: { label: "MÜMKÜNSÜZ",  tone: 4 },
 };
 
 function loadSettings() {
@@ -34,26 +41,34 @@ function saveSettings(s) {
 }
 
 // ───── DOM ─────
+const $ = (id) => document.getElementById(id);
 const dom = {
-  canvas:        document.getElementById("canvas"),
-  overlay:       document.getElementById("overlay"),
-  overlayTitle:  document.querySelector(".overlay__title"),
-  overlaySub:    document.getElementById("overlay-sub"),
-  overlayInner:  document.querySelector(".overlay__inner"),
-  btnStart:      document.getElementById("btn-start"),
-  btnOpenSet:    document.getElementById("btn-open-settings"),
-  btnPause:      document.getElementById("btn-pause"),
-  btnSound:      document.getElementById("btn-sound"),
-  btnSettings:   document.getElementById("btn-settings"),
-  modal:         document.getElementById("modal-settings"),
-  scoreLeft:     document.getElementById("score-left"),
-  scoreRight:    document.getElementById("score-right"),
-  nameLeft:      document.getElementById("name-left"),
-  nameRight:     document.getElementById("name-right"),
-  toast:         document.getElementById("toast"),
-  touchLeft:     document.getElementById("touch-left"),
-  touchRight:    document.getElementById("touch-right"),
+  canvas:       $("canvas"),
+  overlay:      $("overlay"),
+  badge:        document.querySelector(".menu__badge"),
+  title:        $("overlay-title"),
+  sub:          $("overlay-sub"),
+  result:       $("overlay-result"),
+  resultLeft:   $("result-left"),
+  resultRight:  $("result-right"),
+  meta:         $("menu-meta"),
+  controls:     $("controls"),
+  btnStart:     $("btn-start"),
+  startLabel:   $("start-label"),
+  btnOpenSet:   $("btn-open-settings"),
+  btnPause:     $("btn-pause"),
+  btnSound:     $("btn-sound"),
+  btnSettings:  $("btn-settings"),
+  modal:        $("modal-settings"),
+  scoreLeft:    $("score-left"),
+  scoreRight:   $("score-right"),
+  nameLeft:     $("name-left"),
+  nameRight:    $("name-right"),
+  target:       $("target-score"),
+  toast:        $("toast"),
 };
+
+const icon = (name) => `<svg class="ico"><use href="#i-${name}"/></svg>`;
 
 // ───── State ─────
 const state = {
@@ -61,109 +76,190 @@ const state = {
   game: null,
 };
 
+const names = () => state.settings.mode === "pvp"
+  ? { left: "1-Cİ", right: "2-Cİ", leftLong: "1-ci oyunçu", rightLong: "2-ci oyunçu" }
+  : { left: "SƏN", right: "AI", leftLong: "Sən", rightLong: "AI" };
+
 // ───── Toast ─────
 let toastTimer = null;
 function showToast(message, ms = 1800) {
   dom.toast.textContent = message;
-  dom.toast.classList.add("toast--show");
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => dom.toast.classList.remove("toast--show"), ms);
+  dom.toast.classList.add("is-show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => dom.toast.classList.remove("is-show"), ms);
 }
 
-// ───── Oyun yaradılması ─────
+// ───── HUD ─────
+function renderHud() {
+  const n = names();
+  dom.nameLeft.textContent = n.left;
+  dom.nameRight.textContent = n.right;
+  dom.target.textContent = String(state.settings.winScore);
+}
+
+function bumpScore(who) {
+  const el = who === "left" ? dom.scoreLeft : dom.scoreRight;
+  el.classList.remove("is-bump");
+  void el.offsetWidth; // reflow — animasiyanı yenidən başlat
+  el.classList.add("is-bump");
+}
+
+// ───── Menu (overlay) ─────
+function renderMeta() {
+  const s = state.settings;
+  const items = [];
+  if (s.mode === "pvp") {
+    items.push(`<li>${icon("duo")}İKİ NƏFƏR</li>`);
+  } else {
+    const d = DIFFICULTY[s.difficulty] || DIFFICULTY.medium;
+    items.push(`<li>${icon("robot")}SƏN vs AI</li>`);
+    items.push(`<li data-tone="${d.tone}">${icon("flame")}${d.label}</li>`);
+  }
+  items.push(`<li>${icon("trophy")}${s.winScore} XAL</li>`);
+  dom.meta.innerHTML = items.join("");
+}
+
+function renderControls() {
+  const pvp = state.settings.mode === "pvp";
+  const rows = pvp
+    ? [
+        [`<kbd>A</kbd><kbd>D</kbd>`, `<span class="controls__who controls__who--p1">1-ci oyunçu</span> — aşağı çubuq`, "is-desktop"],
+        [`<kbd>←</kbd><kbd>→</kbd>`, `<span class="controls__who controls__who--p2">2-ci oyunçu</span> — yuxarı çubuq`, "is-desktop"],
+        [`<kbd>Space</kbd>`, "Başlat / dayandır", "is-desktop"],
+        [icon("touch"), "Hər oyunçu öz yarısında sürükləyir", "is-touch"],
+      ]
+    : [
+        [`<kbd>A</kbd><kbd>D</kbd><span>/</span><kbd>←</kbd><kbd>→</kbd>`, "Çubuğu hərəkət etdir", "is-desktop"],
+        [icon("mouse"), "Və ya siçanla sürüklə", "is-desktop"],
+        [`<kbd>Space</kbd>`, "Başlat / dayandır", "is-desktop"],
+        [icon("touch"), "Ekranda barmaqla sürüklə — çubuq barmağı izləyir", "is-touch"],
+      ];
+  dom.controls.innerHTML = rows
+    .map(([keys, text, cls = ""]) =>
+      `<li class="${cls}"><span class="controls__keys">${keys}</span><span>${text}</span></li>`)
+    .join("");
+}
+
+/**
+ * Overlay-in məzmunu: "menu" | "pause" | "over".
+ */
+function setOverlay(kind, winner = null) {
+  dom.title.classList.remove("is-state", "is-p1", "is-p2");
+  dom.badge.classList.remove("is-trophy", "is-lose");
+  dom.badge.querySelector(".menu__trophy")?.remove();
+  dom.result.hidden = true;
+
+  if (kind === "menu") {
+    dom.title.innerHTML = `PONG<span class="menu__tld">.az</span>`;
+    dom.sub.textContent = "Klassik arkada · AI rəqibə və ya dosta qarşı";
+    dom.startLabel.textContent = "BAŞLA";
+  } else if (kind === "pause") {
+    dom.title.classList.add("is-state");
+    dom.title.textContent = "FASİLƏ";
+    dom.sub.textContent = "Oyun dayandırıldı — hazır olanda davam et.";
+    dom.startLabel.textContent = "DAVAM ET";
+  } else if (kind === "over") {
+    const n = names();
+    const pvp = state.settings.mode === "pvp";
+    const playerWon = winner === "left";
+    dom.title.classList.add("is-state", winner === "left" ? "is-p1" : "is-p2");
+    dom.title.textContent = pvp
+      ? `${(winner === "left" ? n.leftLong : n.rightLong).toUpperCase()} QALİB!`
+      : (playerWon ? "QƏLƏBƏ!" : "MƏĞLUBİYYƏT");
+    dom.sub.textContent = pvp
+      ? "Möhtəşəm matç idi. Revanş?"
+      : (playerWon ? "AI-ni məğlub etdin. Bir pillə çətin yoxla?" : "AI bu dəfə üstün gəldi. Revanş al!");
+    dom.badge.classList.add("is-trophy");
+    if (!pvp && !playerWon) dom.badge.classList.add("is-lose");
+    dom.badge.insertAdjacentHTML("beforeend",
+      `<svg class="menu__trophy"><use href="#i-${!pvp && !playerWon ? "robot" : "trophy"}"/></svg>`);
+    dom.resultLeft.textContent = String(state.game?.scoreLeft ?? 0);
+    dom.resultRight.textContent = String(state.game?.scoreRight ?? 0);
+    dom.result.hidden = false;
+    dom.startLabel.textContent = "YENİDƏN OYNA";
+  }
+  renderMeta();
+  renderControls();
+}
+
+function showOverlay(kind, winner) {
+  setOverlay(kind, winner);
+  dom.overlay.classList.remove("is-hidden");
+  setPauseIcon(false);
+}
+function hideOverlay() {
+  dom.overlay.classList.add("is-hidden");
+  setPauseIcon(true);
+}
+
+function setPauseIcon(playing) {
+  dom.btnPause.innerHTML = icon(playing ? "pause" : "play");
+  dom.btnPause.setAttribute("aria-label", playing ? "Dayandır" : "Oyna");
+  dom.btnPause.title = playing ? "Dayandır (Space / P)" : "Oyna (Space)";
+}
+
+// ───── Oyun ─────
 function createGame() {
-  const game = new Game(dom.canvas, {
+  return new Game(dom.canvas, {
     ...state.settings,
     onScore: (who, l, r) => {
       bumpScore(who);
       dom.scoreLeft.textContent = l;
       dom.scoreRight.textContent = r;
     },
-    onGameOver: (winner) => onGameOver(winner),
+    onGameOver: (winner) => {
+      const playerWon = winner === "left" || state.settings.mode === "pvp";
+      if (playerWon) playWin(); else playLose();
+      showOverlay("over", winner);
+    },
   });
-  return game;
 }
 
-function bumpScore(who) {
-  const el = who === "left" ? dom.scoreLeft : dom.scoreRight;
-  el.classList.remove("score__value--bump");
-  void el.offsetWidth; // reflow
-  el.classList.add("score__value--bump");
+function startGame() {
+  resumeAudio();
+  if (!state.game) state.game = createGame();
+  Object.entries(state.settings).forEach(([k, v]) => state.game.setOption(k, v));
+  state.game.start();
+  dom.scoreLeft.textContent = "0";
+  dom.scoreRight.textContent = "0";
+  renderHud();
+  hideOverlay();
 }
 
-function onGameOver(winner) {
-  const isPlayerWin = (winner === "left");
-  if (isPlayerWin) playWin(); else playLose();
-
-  const leftName = state.settings.mode === "pvp" ? "1-ci OYUNÇU" : "SƏN";
-  const rightName = state.settings.mode === "pvp" ? "2-ci OYUNÇU" : "AI";
-  const winnerName = winner === "left" ? leftName : rightName;
-  const subText = state.settings.mode === "pvp"
-    ? `${winnerName} qələbə qazandı!`
-    : (isPlayerWin ? "Möhtəşəm qələbə!" : "AI bu dəfə üstün gəldi");
-
-  dom.overlayTitle.textContent = winnerName + " QALİB";
-  dom.overlaySub.textContent = subText;
-  dom.btnStart.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg> YENİDƏN OYNA`;
-  showOverlay();
+function pauseGame() {
+  if (state.game?.state === "playing" || state.game?.state === "scored") {
+    state.game.pause();
+    showOverlay("pause");
+  }
 }
 
-// ───── Overlay ─────
-function showOverlay() {
-  dom.overlay.classList.remove("overlay--hidden");
-}
-function hideOverlay() {
-  dom.overlay.classList.add("overlay--hidden");
-}
-
-/** Pauza overlay-i — oyun davam edir, lakin gözlədir. */
-function showPauseOverlay() {
-  dom.overlayTitle.textContent = "DAYANDIRILDI";
-  dom.overlaySub.textContent = "Davam etmək üçün ↓";
-  dom.btnStart.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg> DAVAM ET`;
-  showOverlay();
-}
-
-function resumeFromPause() {
+function resumeGame() {
   if (state.game?.state === "paused") {
     state.game.resume();
     hideOverlay();
   }
 }
 
-function startGame() {
-  resumeAudio();
-  if (!state.game) state.game = createGame();
-  // Hər başlanğıcda ən son tənzimləmələri tətbiq edirik
-  Object.entries(state.settings).forEach(([k, v]) => state.game.setOption(k, v));
-  state.game.start();
-  dom.scoreLeft.textContent = "0";
-  dom.scoreRight.textContent = "0";
-
-  // Adlar
-  dom.nameLeft.textContent = state.settings.mode === "pvp" ? "1-ci" : "SƏN";
-  dom.nameRight.textContent = state.settings.mode === "pvp" ? "2-ci" : "AI";
-
-  // Overlay başlığını başlanğıc vəziyyətinə qaytar
-  dom.overlayTitle.innerHTML = `PONG<span class="overlay__title-dot">.</span>az`;
-  dom.overlaySub.textContent = "NEON · DARK · ARCADE";
-  dom.btnStart.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg> BAŞLA`;
-  hideOverlay();
+/** Space / pause düyməsi / start düyməsi üçün ümumi məntiq. */
+function primaryAction() {
+  const s = state.game?.state;
+  if (!state.game || s === "menu" || s === "gameover") startGame();
+  else if (s === "paused") resumeGame();
+  else pauseGame();
 }
 
-// ───── Klaviatura — bağlama ─────
+// ───── Klaviatura ─────
 function bindKeyboard() {
-  // Üfüqi çubuq: sol/sağ hərəkət (klassik Up/Down da geri-uyğun saxlanılır)
+  // A/D (və W/S) → aşağı çubuq. Oxlar → PvC-də də aşağı çubuq,
+  // PvP-də isə yuxarı çubuq (2-ci oyunçu). Game._updatePaddles bunu ayırır.
   const keymap = {
-    "ArrowLeft": "leftUp", "ArrowRight": "leftDown",
-    "ArrowUp": "leftUp",   "ArrowDown": "leftDown",
-    "a": "leftUp", "A": "leftUp",
-    "d": "leftDown", "D": "leftDown",
-    "w": "leftUp", "W": "leftUp",
-    "s": "leftDown", "S": "leftDown",
+    a: "leftUp", A: "leftUp", w: "leftUp", W: "leftUp",
+    d: "leftDown", D: "leftDown", s: "leftDown", S: "leftDown",
+    ArrowLeft: "up", ArrowUp: "up",
+    ArrowRight: "down", ArrowDown: "down",
   };
   document.addEventListener("keydown", (e) => {
-    if (e.target.matches("input, textarea, select")) return;
+    if (dom.modal.open) return;
     if (keymap[e.key]) {
       e.preventDefault();
       state.game?.setInput(keymap[e.key], true);
@@ -171,64 +267,51 @@ function bindKeyboard() {
     }
     if (e.code === "Space" || e.key === "p" || e.key === "P") {
       e.preventDefault();
-      if (state.game?.state === "menu" || state.game?.state === "gameover" || !state.game) {
-        startGame();
-      } else if (state.game.state === "paused") {
-        resumeFromPause();
-      } else {
-        state.game.pause();
-        showPauseOverlay();
-      }
-    }
-    if (e.key === "Escape") {
-      if (state.game?.state === "playing") {
-        state.game.pause();
-        showPauseOverlay();
-      }
+      primaryAction();
+    } else if (e.key === "Escape") {
+      pauseGame();
+    } else if (e.key === "m" || e.key === "M") {
+      toggleSound();
     }
   });
   document.addEventListener("keyup", (e) => {
     if (keymap[e.key]) state.game?.setInput(keymap[e.key], false);
   });
+  window.addEventListener("blur", () => {
+    Object.values(keymap).forEach((k) => state.game?.setInput(k, false));
+    pauseGame();
+  });
 }
 
-// ───── Toxunma — bağlama (multi-touch, gecikməsiz) ─────
-//
-// Çubuqlar üfüqi (alt-üst), barmağın X mövqeyinə görə hərəkət edir.
-//  • PvC rejimi: istənilən nöqtəyə toxun → bottom çubuq (sən)
-//  • PvP rejimi: ekranın aşağı yarısı → bottom, yuxarı yarısı → top
-function bindTouch() {
+// ───── Toxunma və siçan ─────
+//  • PvC: istənilən nöqtə → aşağı çubuq (sən)
+//  • PvP: ekranın aşağı yarısı → aşağı çubuq, yuxarı yarısı → yuxarı çubuq
+function bindPointer() {
+  const ignore = "button, a, .menu, dialog, .hud, input, label";
   const activeTouches = new Map(); // identifier → "left" | "right"
 
   const sideForY = (clientY) => {
-    if (state.settings.mode === "pvp") {
-      const rect = dom.canvas.getBoundingClientRect();
-      // Aşağı yarı = bottom çubuq ("left"), yuxarı yarı = top çubuq ("right")
-      return clientY > rect.top + rect.height / 2 ? "left" : "right";
-    }
-    return "left";
+    if (state.settings.mode !== "pvp") return "left";
+    const rect = dom.canvas.getBoundingClientRect();
+    return clientY > rect.top + rect.height / 2 ? "left" : "right";
   };
-
   const updatePaddle = (side, clientX) => {
     const rect = dom.canvas.getBoundingClientRect();
-    const cssX = clientX - rect.left;
-    state.game?.setTouchX(side, cssX);
+    state.game?.setTouchX(side, clientX - rect.left);
   };
 
   const onTouchStart = (e) => {
-    if (e.target.closest("button, .overlay__inner, dialog, .credit, .topbar")) return;
+    if (e.target.closest(ignore)) return;
     e.preventDefault();
     resumeAudio();
-    if (!state.game || state.game.state === "menu" || state.game.state === "gameover") {
-      startGame();
-    }
+    const s = state.game?.state;
+    if (!state.game || s === "menu" || s === "gameover") startGame();
     for (const t of e.changedTouches) {
       const side = sideForY(t.clientY);
       activeTouches.set(t.identifier, side);
       updatePaddle(side, t.clientX);
     }
   };
-
   const onTouchMove = (e) => {
     if (activeTouches.size === 0) return;
     e.preventDefault();
@@ -237,15 +320,12 @@ function bindTouch() {
       if (side) updatePaddle(side, t.clientX);
     }
   };
-
   const onTouchEnd = (e) => {
     for (const t of e.changedTouches) {
       const side = activeTouches.get(t.identifier);
-      if (side) {
-        activeTouches.delete(t.identifier);
-        const stillActive = [...activeTouches.values()].includes(side);
-        if (!stillActive) state.game?.clearTouch(side);
-      }
+      if (!side) continue;
+      activeTouches.delete(t.identifier);
+      if (![...activeTouches.values()].includes(side)) state.game?.clearTouch(side);
     }
   };
 
@@ -254,170 +334,164 @@ function bindTouch() {
   document.body.addEventListener("touchend", onTouchEnd, { passive: false });
   document.body.addEventListener("touchcancel", onTouchEnd, { passive: false });
 
-  // Mouse drag — masaüstü
-  let mouseDown = false;
   let mouseSide = null;
   document.body.addEventListener("mousedown", (e) => {
-    if (e.button !== 0) return;
-    if (e.target.closest("button, .overlay__inner, dialog, .credit, .topbar, input, select, label")) return;
-    mouseDown = true;
+    if (e.button !== 0 || e.target.closest(ignore)) return;
     mouseSide = sideForY(e.clientY);
     updatePaddle(mouseSide, e.clientX);
   });
   window.addEventListener("mousemove", (e) => {
-    if (mouseDown && mouseSide) updatePaddle(mouseSide, e.clientX);
+    if (mouseSide) updatePaddle(mouseSide, e.clientX);
   });
   window.addEventListener("mouseup", () => {
-    if (mouseDown && mouseSide) state.game?.clearTouch(mouseSide);
-    mouseDown = false;
+    if (mouseSide) state.game?.clearTouch(mouseSide);
     mouseSide = null;
   });
 }
 
-// ───── Tənzimləmələr modal ─────
+// ───── Tənzimləmələr modalı ─────
+const form = dom.modal.querySelector("form");
+
+function syncModeFields() {
+  form.querySelectorAll("[data-only]").forEach((el) => {
+    el.hidden = el.dataset.only !== form.elements.mode.value;
+  });
+}
+
 function fillForm() {
-  const form = dom.modal.querySelector("form");
-  form.elements.mode.value = state.settings.mode;
-  form.elements.difficulty.value = state.settings.difficulty;
-  form.elements.winScore.value = String(state.settings.winScore);
-  if (form.elements.paddleLen)   form.elements.paddleLen.value   = String(state.settings.paddleLen);
-  if (form.elements.ballSpeed)   form.elements.ballSpeed.value   = String(state.settings.ballSpeed);
-  if (form.elements.paddleSpeed) form.elements.paddleSpeed.value = String(state.settings.paddleSpeed);
-  if (form.elements.sensitivity) form.elements.sensitivity.value = String(state.settings.sensitivity);
-  form.elements.sound.checked = state.settings.sound;
-  form.elements.particles.checked = state.settings.particles;
-  form.elements.shake.checked = state.settings.shake;
-  form.elements.trail.checked = state.settings.trail;
+  const s = state.settings;
+  form.elements.mode.value = s.mode;
+  form.elements.difficulty.value = s.difficulty;
+  form.elements.winScore.value = String(s.winScore);
+  form.elements.paddleLen.value = String(s.paddleLen);
+  form.elements.ballSpeed.value = s.ballSpeed.toFixed(2);
+  form.elements.paddleSpeed.value = String(s.paddleSpeed);
+  form.elements.sensitivity.value = s.sensitivity.toFixed(1);
+  form.elements.sound.checked = s.sound;
+  form.elements.particles.checked = s.particles;
+  form.elements.shake.checked = s.shake;
+  form.elements.trail.checked = s.trail;
+  syncModeFields();
 }
 
 function readForm() {
-  const form = dom.modal.querySelector("form");
+  const f = form.elements;
+  const prevMode = state.settings.mode;
   state.settings = {
-    mode: form.elements.mode.value,
-    difficulty: form.elements.difficulty.value,
-    winScore: Number(form.elements.winScore.value),
-    paddleLen:   form.elements.paddleLen   ? Number(form.elements.paddleLen.value)   : DEFAULT_SETTINGS.paddleLen,
-    ballSpeed:   form.elements.ballSpeed   ? Number(form.elements.ballSpeed.value)   : DEFAULT_SETTINGS.ballSpeed,
-    paddleSpeed: form.elements.paddleSpeed ? Number(form.elements.paddleSpeed.value) : DEFAULT_SETTINGS.paddleSpeed,
-    sensitivity: form.elements.sensitivity ? Number(form.elements.sensitivity.value) : DEFAULT_SETTINGS.sensitivity,
-    sound: form.elements.sound.checked,
-    particles: form.elements.particles.checked,
-    shake: form.elements.shake.checked,
-    trail: form.elements.trail.checked,
+    mode: f.mode.value,
+    difficulty: f.difficulty.value,
+    winScore: Number(f.winScore.value),
+    paddleLen: Number(f.paddleLen.value),
+    ballSpeed: Number(f.ballSpeed.value),
+    paddleSpeed: Number(f.paddleSpeed.value),
+    sensitivity: Number(f.sensitivity.value),
+    sound: f.sound.checked,
+    particles: f.particles.checked,
+    shake: f.shake.checked,
+    trail: f.trail.checked,
   };
   saveSettings(state.settings);
   setSoundEnabled(state.settings.sound);
   if (state.game) {
     Object.entries(state.settings).forEach(([k, v]) => state.game.setOption(k, v));
   }
+  syncModeFields();
   updateSoundIcon();
+  // Rejim dəyişibsə köhnə hesab yanlış adlara aid olardı — yeni oyun lazımdır.
+  if (prevMode !== state.settings.mode && state.game && state.game.state !== "menu") {
+    state.game.state = "gameover";
+    setOverlay("menu");
+  }
+  renderHud();
+  renderMeta();
+  renderControls();
 }
 
 function bindSettings() {
   fillForm();
-  const open = () => { playClick(); fillForm(); dom.modal.showModal(); };
+  const open = () => {
+    playClick();
+    if (state.game?.state === "playing" || state.game?.state === "scored") pauseGame();
+    fillForm();
+    dom.modal.showModal();
+  };
   dom.btnSettings.addEventListener("click", open);
   dom.btnOpenSet.addEventListener("click", open);
 
-  document.querySelectorAll("[data-close]").forEach((btn) => {
+  form.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", (e) => { e.preventDefault(); dom.modal.close(); });
   });
 
-  // Form daxilində istənilən dəyişiklik dərhal oyuna tətbiq olunur (live preview).
-  const form = dom.modal.querySelector("form");
-  form.addEventListener("change", () => readForm());
-  form.addEventListener("input", () => readForm());
-
-  // Modal bağlananda — əgər oyun pauza idisə, pause overlay-ini bərpa et.
-  dom.modal.addEventListener("close", () => {
-    if (state.game?.state === "paused") showPauseOverlay();
-  });
+  // Hər dəyişiklik dərhal tətbiq olunur (canlı önizləmə).
+  form.addEventListener("change", readForm);
 
   form.addEventListener("submit", (e) => {
-    if (e.submitter && e.submitter.value === "confirm") {
-      e.preventDefault();
-      readForm();
-      dom.modal.close();
-      // Əgər oyun pauza idisə davam etdir, əks halda yeni oyun başlat.
-      if (state.game?.state === "paused") {
-        resumeFromPause();
-      } else {
-        startGame();
-      }
-    }
+    if (e.submitter?.value !== "confirm") return;
+    e.preventDefault();
+    readForm();
+    dom.modal.close();
+    if (state.game?.state === "paused") resumeGame();
+    else startGame();
   });
+
   form.querySelector("[type=reset]").addEventListener("click", (e) => {
     e.preventDefault();
     state.settings = { ...DEFAULT_SETTINGS };
-    saveSettings(state.settings);
     fillForm();
-    setSoundEnabled(state.settings.sound);
-    updateSoundIcon();
-    showToast("Standart dəyərlər tətbiq olundu");
+    readForm();
+    showToast("Standart dəyərlər qaytarıldı");
   });
 }
 
+// ───── Səs ─────
 function updateSoundIcon() {
-  // Səs aktivdirsə hörümçək, deyilsə "muted"
-  dom.btnSound.innerHTML = state.settings.sound
-    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
-    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+  dom.btnSound.innerHTML = icon(state.settings.sound ? "sound" : "mute");
+  dom.btnSound.setAttribute("aria-pressed", String(!state.settings.sound));
 }
 
-// ───── İlkin bağlama ─────
+function toggleSound() {
+  state.settings.sound = !state.settings.sound;
+  setSoundEnabled(state.settings.sound);
+  saveSettings(state.settings);
+  updateSoundIcon();
+  showToast(state.settings.sound ? "Səs açıqdır" : "Səs bağlıdır");
+}
+
+// ───── Başlanğıc ─────
 function init() {
   setSoundEnabled(state.settings.sound);
   updateSoundIcon();
+  renderHud();
+  setOverlay("menu");
+  setPauseIcon(false);
 
   bindKeyboard();
-  bindTouch();
+  bindPointer();
   bindSettings();
 
-  dom.btnStart.addEventListener("click", () => {
-    playClick();
-    // Pauza vəziyyətindədirsə → davam et, əks halda yenidən başla
-    if (state.game?.state === "paused") {
-      resumeFromPause();
-    } else {
-      startGame();
-    }
-  });
-  dom.btnPause.addEventListener("click", () => {
-    playClick();
-    if (!state.game || state.game.state === "menu" || state.game.state === "gameover") {
-      startGame();
-      return;
-    }
-    if (state.game.state === "paused") {
-      resumeFromPause();
-    } else {
-      state.game.pause();
-      showPauseOverlay();
-    }
-  });
-  dom.btnSound.addEventListener("click", () => {
-    state.settings.sound = !state.settings.sound;
-    setSoundEnabled(state.settings.sound);
-    saveSettings(state.settings);
-    updateSoundIcon();
-    showToast(state.settings.sound ? "Səs aktivdir" : "Səs söndürüldü");
-  });
+  dom.btnStart.addEventListener("click", () => { playClick(); primaryAction(); });
+  dom.btnPause.addEventListener("click", () => { playClick(); primaryAction(); });
+  dom.btnSound.addEventListener("click", toggleSound);
 
-  // Demo URL parametrləri (screenshot üçün)
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("demo") === "settings") {
-    setTimeout(() => dom.modal.showModal(), 250);
-  } else if (params.get("demo") === "play") {
-    setTimeout(() => startGame(), 250);
-  } else if (params.get("demo") === "win") {
+  // Menyu arxasında boş court göstərilsin
+  state.game = createGame();
+  state.game.idle();
+
+  // Demo URL parametrləri (README ekran görüntüləri üçün)
+  const demo = new URLSearchParams(location.search).get("demo");
+  if (demo === "settings") {
+    setTimeout(() => { fillForm(); dom.modal.showModal(); }, 250);
+  } else if (demo === "play") {
+    setTimeout(startGame, 250);
+  } else if (demo === "win") {
     setTimeout(() => {
       startGame();
-      // Skoru saxta şəkildə doldururuq
       setTimeout(() => {
-        state.game.scoreLeft = state.settings.winScore;
+        state.game.scoreLeft = state.settings.winScore - 1;
+        state.game.scoreRight = 3;
         state.game._scored("left");
-      }, 500);
-    }, 300);
+      }, 400);
+    }, 250);
   }
 }
 
